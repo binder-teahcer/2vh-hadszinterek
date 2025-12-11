@@ -1,0 +1,502 @@
+
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>2. világháború – Fő hadszínterek és kvíz</title>
+  <style>
+    :root{
+      --bg:#0f172a;          /* háttér: sötétkék */
+      --card:#111827;        /* kártya: sötétszürke */
+      --text:#e5e7eb;        /* szöveg: világosszürke */
+      --muted:#9ca3af;       /* halvány szürke */
+      --brand:#38bdf8;       /* akcentus: világoskék */
+      --ok:#22c55e;          /* helyes */
+      --bad:#ef4444;         /* helytelen */
+      --warn:#f59e0b;        /* kiemelés */
+      --chip:#1f2937;
+      --border:#334155;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif}
+    a{color:var(--brand);text-decoration:none}
+    a:hover{text-decoration:underline}
+    header{
+      position:sticky; top:0; z-index:10;
+      background:linear-gradient(180deg, rgba(15,23,42,.95), rgba(15,23,42,.8));
+      backdrop-filter:saturate(130%) blur(6px);
+      border-bottom:1px solid var(--border);
+    }
+    .wrap{max-width:1100px;margin:auto;padding:1rem}
+    .top{
+      display:flex;align-items:center;gap:1rem;flex-wrap:wrap;justify-content:space-between
+    }
+    .title{display:flex;gap:.75rem;align-items:center}
+    .logo{
+      width:40px;height:40px;display:grid;place-items:center;border-radius:10px;
+      background:radial-gradient(100% 100% at 30% 20%, #67e8f9, #2563eb);
+      color:#001221;font-weight:900
+    }
+    .score{
+      padding:.35rem .7rem;border:1px solid var(--border);border-radius:8px;background:var(--chip);
+      font-variant-numeric:tabular-nums
+    }
+    nav{margin-top:.5rem;display:flex;flex-wrap:wrap;gap:.5rem}
+    nav a{
+      padding:.4rem .6rem;border:1px solid var(--border);border-radius:999px;background:var(--chip);white-space:nowrap
+    }
+    main{padding:1rem 0 3rem}
+    section{
+      background:var(--card);border:1px solid var(--border);
+      border-radius:14px;padding:1rem;margin:1rem 0
+    }
+    h2{margin:.2rem 0 0.7rem;font-size:1.35rem}
+    .grid{display:grid;gap:1rem}
+    @media (min-width:880px){ .grid{grid-template-columns:1.1fr 1fr} }
+    .box{
+      border:1px dashed var(--border);border-radius:12px;padding:.8rem;background:rgba(255,255,255,.02)
+    }
+    h3{margin:.2rem 0 .6rem;font-size:1.05rem;color:#c7d2fe}
+    ul{margin:.2rem 0 .2rem 1.2rem}
+    .chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem}
+    .chip{background:var(--chip);border:1px solid var(--border);padding:.25rem .5rem;border-radius:999px;font-size:.9rem}
+
+    /* Kvíz */
+    .quiz{display:grid;gap:.6rem}
+    .q{margin:.6rem 0 .3rem;color:#e9d5ff}
+    .options{display:grid;gap:.45rem}
+    .option{
+      display:flex;align-items:center;justify-content:space-between;gap:.6rem;
+      padding:.55rem .7rem;border:1px solid var(--border);border-radius:10px;background:#0b1220;color:var(--text);
+      cursor:pointer;transition:.18s ease all
+    }
+    .option:hover{transform:translateY(-1px);border-color:#3b82f6}
+    .option.correct{border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.12)}
+    .option.incorrect{border-color:rgba(239,68,68,.5);background:rgba(239,68,68,.12)}
+    .badge{font-size:.8rem;padding:.15rem .45rem;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.03)}
+    .feedback{font-size:.92rem;color:var(--muted);min-height:1.2em}
+    .controls{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.2rem}
+    .btn{
+      background:#0b1220;border:1px solid var(--border);color:var(--text);
+      padding:.45rem .7rem;border-radius:10px;cursor:pointer
+    }
+    .btn:hover{border-color:#3b82f6}
+    .sep{height:1px;background:var(--border);margin:.8rem 0}
+
+    footer{color:var(--muted);font-size:.92rem}
+    .note{color:var(--muted)}
+    mark{background:linear-gradient(90deg, rgba(56,189,248,.18), rgba(99,102,241,.18));padding:0 .15em;border-radius:.25em}
+  </style>
+</head>
+<body>
+<header aria-label="Fejléc és navigáció">
+  <div class="wrap">
+    <div class="top">
+      <div class="title">
+        <div class="logo" aria-hidden="true">WW2</div>
+        <div>
+          <div style="font-weight:700">2. világháború – főbb hadszínterek</div>
+          <div class="note">Rövid áttekintés • Kattintható kvíz kérdésenként azonnali visszajelzéssel</div>
+        </div>
+      </div>
+      <div class="score" id="scoreBox" aria-live="polite">Pontszám: <strong id="score">0</strong>/<span id="total">0</span></div>
+    </div>
+    <nav aria-label="Ugrás a szekciókra">
+      #europa-nyugatEurópa (nyugat)</a>
+      #keleti-frontKeleti front</a>
+      #csendes-oceanCsendes-óceán</a>
+      #eszak-afrikaÉszak-Afrika</a>
+      #atlanti-oceanAtlanti-óceán</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- EURÓPA (NYUGAT) -->
+  <section id="europa-nyugat" aria-labelledby="h-europa-nyugat">
+    <h2 id="h-europa-nyugat">Európai hadszíntér – Nyugat-Európa (1939–45)</h2>
+    <div class="grid">
+      <div class="box">
+        <h3>Szembenálló felek</h3>
+        <ul>
+          <li><strong>Szövetségesek:</strong> Egyesült Királyság, USA, Kanada, Szabad Franciaország, stb.</li>
+          <li><strong>Tengelyhatalmak:</strong> Náci Németország (Olaszország 1943-ig)</li>
+        </ul>
+        <div class="sep"></div>
+        <h3>Jellemző harci eszközök</h3>
+        <div class="chips">
+          <span class="chip">M4 Sherman (USA)</span>
+          <span class="chip">PzKpfw IV / Tiger I (DE)</span>
+          <span class="chip">Spitfire, P‑51 Mustang</span>
+          <span class="chip">B‑17/B‑24 nehézbombázók</span>
+          <span class="chip">V‑1/V‑2 rakéták</span>
+        </div>
+        <p class="note">Kulcsesemények: <em>Overlord (Normandia), Bulge (Ardennek), Párizs felszabadítása</em>.</p>
+      </div>
+      <div class="box quiz" data-quiz="eu-nyugat">
+        <h3>Kvíz – Európa (nyugat)</h3>
+        <div class="q">1) Melyik hadművelet kezdődött 1944. június 6-án Normandiában?</div>
+        <div class="options">
+          <button class="option" data-correct="true" data-explain="Az Overlord hadművelet részeként zajlott a D‑nap partraszállás."><span>Overlord</span><span class="badge">D‑nap</span></button>
+          <button class="option" data-explain="Market Garden 1944 szeptemberében Hollandiában zajlott.">Market Garden</button>
+          <button class="option" data-explain="Torch: 1942-es észak‑afrikai partraszállás.">Torch</button>
+          <button class="option" data-explain="Barbarossa: a Szovjetunió megtámadása (1941).">Barbarossa</button>
+        </div>
+        <div class="feedback"></div>
+
+        <div class="q">2) Melyik vadászgép kísérte gyakran a szövetséges bombázókat Európa felett?</div>
+        <div class="options">
+          <button class="option" data-correct="true" data-explain="A hosszú hatótávú P‑51 Mustang kulcsfontosságú kísérő lett.">P‑51 Mustang</button>
+          <button class="option" data-explain="A Zero japán gép, főként a Csendes-óceánon.">A6M Zero</button>
+          <button class="option" data-explain="A Stuka zuhanóbombázó, nem kísérő vadász.">Ju 87 Stuka</button>
+          <button class="option" data-explain="He 111: német közepes bombázó.">He 111</button>
+        </div>
+        <div class="feedback"></div>
+
+        <div class="q">3) Melyik német harckocsi hírhedt 88 mm-es lövegéről és erős páncélzatáról?</div>
+        <div class="options">
+          <button class="option" data-explain="A Panzer II könnyű harckocsi volt.">Panzer II</button>
+          <button class="option" data-explain="A T‑34 szovjet közepes harckocsi.">T‑34</button>
+          <button class="option" data-correct="true" data-explain="A Tiger I 88 mm-es KwK 36 löveggel rendelkezett.">Tiger I</button>
+          <button class="option" data-explain="Az M5 Stuart amerikai könnyű harckocsi.">M5 Stuart</button>
+        </div>
+        <div class="feedback"></div>
+
+        <div class="controls">
+          <button class="btn" data-reset-scope>Csak ezt a kvízt törlöm</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KELETI FRONT -->
+  <section id="keleti-front" aria-labelledby="h-keleti-front">
+    <h2 id="h-keleti-front">Keleti front (1941–45)</h2>
+    <div class="grid">
+      <div class="box">
+        <h3>Szembenálló felek</h3>
+        <ul>
+          <li><strong>Szovjetunió</strong> és szövetségesei</li>
+          <li><strong>Németország</strong> és szövetségesei</li>
+        </ul>
+        <div class="sep"></div>
+        <h3>Jellemző harci eszközök</h3>
+        <div class="chips">
+          <span class="chip">T‑34, KV‑1 (SZU)</span>
+          <span class="chip">Panzer IV, Tiger I/II (DE)</span>
+          <span class="chip">PPSh‑41 géppisztoly</span>
+          <span class="chip">Ju 87 „Stuka”</span>
+          <span class="chip">Katyusa rakéta-sorozatvető</span>
+        </div>
+        <p class="note">Kulcsesemények: <em>Sztálingrád, Kurszk, Leningrád ostroma, Berlin ostroma</em>.</p>
+      </div>
+      <div class="box quiz" data-quiz="keleti">
+        <h3>Kvíz – Keleti front</h3>
+        <div class="q">1) Melyik szovjet közepes harckocsi vált a keleti front egyik ikonjává?</div>
+        <div class="options">
+          <button class="option" data-correct="true" data-explain="A T‑34 döntő szerepet játszott a fronton.">T‑34</button>
+          <button class="option" data-explain="A Sherman főleg nyugaton és a Csendes-óceánon volt elterjedt.">M4 Sherman</button>
+          <button class="option" data-explain="A Tiger II nehézharckocsi, korlátozott számban.">Tiger II</button>
+          <button class="option" data-explain="A Panzer I korai, könnyű harckocsi.">Panzer I</button>
+        </div>
+        <div class="feedback"></div>
+
+        <div class="q">2) Melyik csata állította meg döntően a német előrenyomulást 1942–43 telén?</div>
+        <div class="options">
+          <button class="option" data-correct="true" data-explain="A sztálingrádi győzelem fordulópontot jelentett.">Sztálingrád</button>
+          <button class="option" data-explain="El Alamein Észak-Afrikában zajlott.">El Alamein</button>
+          <button class="option" data-explain="Midway tengeri csata a Csendes-óceánon.">Midway</button>
+          <button class="option" data-explain="Kurszk 1943 nyarán zajlott, szintén fordulópont, de nem a ’42–43-as tél.">Kurszk</button>
+        </div>
+        <div class="feedback"></div>
+
+        <div class="q">3) Melyik német zuhanóbombázó volt jellegzetes a fronton?</div>
+        <div class="options">
+          <button class="option" data-correct="true" data-explain="A Ju 87 „Stuka” a sikoltozó szirénájáról is ismert volt.">Ju 87 Stuka</button>
+          <button class="option" data-explain="A B‑17 amerikai nehézbombázó.">B‑17</button>
+          <button class="option" data-explain="A Spitfire brit vadászgép.">Spitfire</button>
+          <button class="option" data-explain="A Yak‑3 szovjet vadászgép.">Yak‑3</button>
+        </div>
+        <div class="feedback"></div>
+
+        <div class="controls">
+          <button class="btn" data-reset-scope>Csak ezt a kvízt törlöm</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CSENDES-ÓCEÁN -->
+  <section id="csendes-ocean" aria-labelledby="h-csendes-ocean">
+    <h2 id="h-csendes-ocean">Csendes-óceáni hadszíntér (1941–45)</h2>
+    <div class="grid">
+      <div class="box">
+        <h3>Szembenálló felek</h3>
+        <ul>
+          <li><strong>Szövetségesek:</strong> USA, Egyesült Királyság, Ausztrália stb.</li>
+          <li><strong>Japán Birodalom</strong></li>
+        </ul>
+        <div class="sep"></div>
+        <h3>Jellemző harci eszközök</h3>
+        <div class="chips">
+          <span class="chip">Repülőgép-hordozók (Essex-osztály)</span>
+          <span class="chip">A6M Zero (JP), F6F Hellcat (USA)</span>
+          <span class="chip">Amtrac partraszálló járművek</span>
+          <span class="chip">Type 97 Chi‑Ha (JP)</span>
+        </div>
+        <p class="note">Harcmodor: <em>szigetugrás</em> (island hopping); kulcs-csaták: <em>Midway, Guadalcanal, Leyte-öböl</em>.</p>
+      </div>
+      <div class="box quiz" data-quiz="pacific">
+        <h3>Kvíz – Csendes-óceán</h3>
+        <div class="q">1) Melyik tengeri csata számított fordulópontnak 1942-ben?</div>
+        <div class="options">
+          <button class="option" data-explain="Fontos volt, de nem ez volt a döntő fordulópont.">Korall-tenger</button>
+          <button class="option" data-correct="true" data-explain="A Midway-nél elszenvedett japán hordozóveszteségek megfordították az erőviszonyokat.">Midway</button>
+          <button class="option" data-explain="Leyte-öböl 1944-ben zajlott.">Leyte-öböl</button>
+          <button class="option" data-explain="Jütland az I. világháború csatája volt.">Jütland</button>
+        </div>
+        <div class="feedback"></div>
+
+        <div class="q">2) Melyik japán vadászgép volt jellegzetes a hadszíntéren?</div>
+        <div class="options">
+          <button class="option" data-correct="true" data-explain="Az A6M Zero nagy hatótávval és fordulékonysággal bírt.">A6M Zero</button>
+          <button class="option" data-explain="A Bf 109 német vadászgép.">Bf 109</button>
+          <button class="option" data-explain="A Spitfire brit vadászgép.">Spitfire</button>
+          <button class="option" data-explain="A Yak‑3 szovjet vadászgép.">Yak‑3</button>
+        </div>
+        <div class="feedback"></div>
+
+        <div class="q">3) Mi jellemezte a szövetséges hadjárat stratégiáját a térségben?</div>
+        <div class="options">
+          <button class="option" data-correct="true" data-explain="Az erősen védett bázisok megkerülése és előretörés a kulcs-szigetek felé.">„Szigetugrás”</button>
+          <button class="option" data-explain="A villámháború európai szárazföldi doktrína.">„Villámháború”</button>
+          <button class="option" data-explain="Az árkok háborúja I. világháborús jelenség.">„Árokháború”</button>
+          <button class="option" data-explain="A légi híd egy ellátási megoldás, nem hadjárat-stratégia.">„Légi híd”</button>
+        </div>
+        <div class="feedback"></div>
+
+        <div class="controls">
+          <button class="btn" data-reset-scope>Csak ezt a kvízt törlöm</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ÉSZAK-AFRIKA -->
+  <section id="eszak-afrika" aria-labelledby="h-eszak-afrika">
+    <h2 id="h-eszak-afrika">Észak‑afrikai hadszíntér (1940–43)</h2>
+    <div class="grid">
+      <div class="box">
+        <h3>Szembenálló felek</h3>
+        <ul>
+          <li><strong>Brit Nemzetközösség</strong> (8. Hadsereg), USA (1942-től)</li>
+          <li><strong>Olasz Királyság</strong> és a német <em>Afrika Korps</em></li>
+        </ul>
+        <div class="sep"></div>
+        <h3>Jellemző harci eszközök</h3>
+        <div class="chips">
+          <span class="chip">Panzer III/IV (DE)</span>
+          <span class="chip">Matilda II, Crusader (UK)</span>
+          <span class="chip">M3 Lee/Grant (USA)</span>
+          <span class="chip">8,8 cm Flak 36/37 (páncéltörő szerepben)</span>
+          <span class="chip">Bf 109, Hurricane</span>
+        </div>
+        <p class="note">Kulcsesemények: <em>Tobruk ostroma, El Alamein, Torch hadművelet</em>.</p>
+      </div>
+      <div class="box quiz" data-quiz="nafrica">
+        <h3>Kvíz – Észak-Afrika</h3>
+        <div class="q">1) Melyik csata hozott döntő brit győzelmet 1942 őszén?</div>
+        <div class="options">
+          <button class="option" data-correct="true" data-explain="El Alamein (okt–nov 1942) fordulópont volt Észak‑Afrikában.">El Alamein</button>
+          <button class="option" data-explain="Tobruk elhúzódó ostrom volt, nem 1942 őszi döntő ütközet.">Tobruk</button>
+          <button class="option" data-explain="Az Ardennek 1944–45-ös esemény Európában.">Ardennek</button>
+          <button class="option" data-explain="Iwo Jima 1945-ben a Csendes-óceánon.">Iwo Jima</button>
+        </div>
+        <div class="feedback"></div>
+
+        <div class="q">2) Melyik brit gyalogsági harckocsi volt jellemző a hadszíntéren?</div>
+        <div class="options">
+          <button class="option" data-correct="true" data-explain="A Matilda II vastag páncélzatával tűnt ki.">Matilda II</button>
+          <button class="option" data-explain="A T‑26 szovjet harckocsi.">T‑26</button>
+          <button class="option" data-explain="A King Tiger késői német nehézharckocsi.">Tiger II</button>
+          <button class="option" data-explain="A Type 95 Ha‑Go japán könnyű harckocsi.">Type 95 Ha‑Go</button>
+        </div>
+        <div class="feedback"></div>
+
+        <div class="q">3) Melyik hadművelet során szálltak partra a szövetségesek Észak‑Afrikában 1942-ben?</div>
+        <div class="options">
+          <button class="option" data-correct="true" data-explain="A Torch hadművelet 1942 novemberében.">Torch</button>
+          <button class="option" data-explain="Overlord 1944-ben Normandiában.">Overlord</button>
+          <button class="option" data-explain="Husky 1943: Szicília.">Husky</button>
+          <button class="option" data-explain="Dragoon 1944: Dél‑Franciaország.">Dragoon</button>
+        </div>
+        <div class="feedback"></div>
+
+        <div class="controls">
+          <button class="btn" data-reset-scope>Csak ezt a kvízt törlöm</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ATLANTI-ÓCEÁN -->
+  <section id="atlanti-ocean" aria-labelledby="h-atlanti-ocean">
+    <h2 id="h-atlanti-ocean">Atlanti‑óceáni csata (1939–45)</h2>
+    <div class="grid">
+      <div class="box">
+        <h3>Szembenálló felek</h3>
+        <ul>
+          <li><strong>Szövetséges konvojok</strong> (UK, USA, Kanada) – kísérőhajók, repülők</li>
+          <li><strong>Német U‑bootok</strong> (farkasfalka taktikák)</li>
+        </ul>
+        <div class="sep"></div>
+        <h3>Jellemző harci eszközök</h3>
+        <div class="chips">
+          <span class="chip">U‑boot Type VII (DE)</span>
+          <span class="chip">ASDIC/sonar, radar</span>
+          <span class="chip">Mélyvízi bombák, Hedgehog</span>
+          <span class="chip">Kísérőhordozók, partjárőr repülők</span>
+          <span class="chip">Liberty‑hajók</span>
+        </div>
+        <p class="note">Döntő tényezők: <em>konvojrendszer, kódfejtés (Ultra), hosszabb légi fedezet</em>.</p>
+      </div>
+      <div class="box quiz" data-quiz="atlantic">
+        <h3>Kvíz – Atlanti-óceán</h3>
+        <div class="q">1) Mi csökkentette leginkább a tengeralattjárók előnyét?</div>
+        <div class="options">
+          <button class="option" data-correct="true" data-explain="A konvojrendszer + ASDIC/radar kombináció nagyot javított a túlélésen.">Konvoj + ASDIC/radar</button>
+          <button class="option" data-explain="A magányos, lassú hajók könnyű célpontok voltak.">Magányos hajózás</button>
+          <button class="option" data-explain="A hajók átfestése önmagában kevés.">Álcafestés</button>
+          <button class="option" data-explain="A viharok mindkét felet érintették.">Időjárás</button>
+        </div>
+        <div class="feedback"></div>
+
+        <div class="q">2) Melyik U‑boot típus volt a legelterjedtebb a háború során?</div>
+        <div class="options">
+          <button class="option" data-correct="true" data-explain="A Type VII a német tengeralattjáró-flotta gerince volt.">Type VII</button>
+          <button class="option" data-explain="A Type XXI késői, fejlett elektro‑csónak, kevés bevetéssel.">Type XXI</button>
+          <button class="option" data-explain="A Type II partmenti, kis hatótávú típus volt.">Type II</button>
+          <button class="option" data-explain="A Type IX nagy hatótávú, de kevésbé elterjedt.">Type IX</button>
+        </div>
+        <div class="feedback"></div>
+
+        <div class="q">3) Melyik ország gyártotta nagy számban a Liberty‑hajókat?</div>
+        <div class="options">
+          <button class="option" data-correct="true" data-explain="Az USA tömeggyártásban készítette a Liberty teherhajókat.">USA</button>
+          <button class="option" data-explain="Az Egyesült Királyság főként üzemeltetett és kapott is ilyen hajókat.">Egyesült Királyság</button>
+          <button class="option" data-explain="Kanada jelentős hajógyártó volt, de nem a Liberty fő gyártója.">Kanada</button>
+          <button class="option" data-explain="Németország értelemszerűen nem.">Németország</button>
+        </div>
+        <div class="feedback"></div>
+
+        <div class="controls">
+          <button class="btn" data-reset-scope>Csak ezt a kvízt törlöm</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="sep"></div>
+  <div class="controls">
+    <button class="btn" id="resetAll">Összes kvíz törlése</button>
+  </div>
+
+  <footer class="note" style="margin-top:1rem">
+    <p><strong>Megjegyzés:</strong> Az oldal tanulói célra készült rövid összefoglaló és kvíz-demó. Az eseményekhez és eszközökhöz kapcsolódó elnevezések a közismert hadtörténeti szakirodalomból származó, alapvető tények.</p>
+  </footer>
+</main>
+
+<script>
+(function(){
+  // Állapot
+  let totalQuestions = 0;
+  let answeredCorrect = 0;
+
+  // Minden kérdés ~ egy .options blokk
+  const allOptionGroups = Array.from(document.querySelectorAll('.quiz .options'));
+  totalQuestions = allOptionGroups.length;
+  document.getElementById('total').textContent = totalQuestions;
+
+  // Eseménykezelő gombokra
+  allOptionGroups.forEach(group => {
+    const options = Array.from(group.querySelectorAll('.option'));
+    options.forEach(btn => {
+      btn.addEventListener('click', () => {
+        // Ha már eldőlt, ne engedjük újra
+        if (group.dataset.locked === '1') return;
+
+        const isCorrect = btn.dataset.correct === 'true';
+        // Jelölés
+        btn.classList.add(isCorrect ? 'correct' : 'incorrect');
+
+        // Zárjuk a csoportot és a visszajelzés
+        group.dataset.locked = '1';
+
+        // Ha helyes, növeljük a pontszámot
+        if (isCorrect) {
+          answeredCorrect++;
+          updateScore();
+        }
+
+        // Magyarázat megjelenítése
+        const feedback = group.nextElementSibling;
+        const text = btn.dataset.explain || (isCorrect ? 'Helyes válasz.' : 'Nem helyes – próbáld a következőt!');
+        feedback.textContent = (isCorrect ? '✅ ' : '❌ ') + text;
+
+        // A többi opció vizuális lezárása
+        options.forEach(o => o.disabled = true);
+      });
+    });
+  });
+
+  function updateScore(){
+    document.getElementById('score').textContent = answeredCorrect;
+  }
+
+  // Részleges reset (szekción belül)
+  document.querySelectorAll('[data-reset-scope]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const quizBox = btn.closest('.quiz');
+      resetQuizScope(quizBox);
+    });
+  });
+
+  function resetQuizScope(quizBox){
+    const groups = Array.from(quizBox.querySelectorAll('.options'));
+    groups.forEach(group => {
+      delete group.dataset.locked;
+      const options = Array.from(group.querySelectorAll('.option'));
+      options.forEach(o => {
+        o.classList.remove('correct','incorrect');
+        o.disabled = false;
+      });
+      const fb = group.nextElementSibling;
+      if (fb && fb.classList.contains('feedback')) fb.textContent = '';
+    });
+
+    // Újraszámoljuk a helyes válaszokat globálisan
+    recomputeScore();
+  }
+
+  // Teljes reset
+  document.getElementById('resetAll').addEventListener('click', () => {
+    document.querySelectorAll('.quiz').forEach(resetQuizScope);
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+
+  function recomputeScore(){
+    // Minden .options csoportot átnézünk: ha locked és van .correct, az beleszámít
+    answeredCorrect = 0;
+    allOptionGroups.forEach(group => {
+      if (group.dataset.locked === '1') {
+        const chosen = group.querySelector('.option.correct');
+        if (chosen) answeredCorrect++;
+      }
+    });
+    updateScore();
+  }
+})();
+</script>
+</body>
+</html>
